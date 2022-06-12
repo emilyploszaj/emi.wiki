@@ -200,4 +200,4 @@ public class MyModEmiPlugin implements EmiPlugin {
 ```
 
 ## Closing Thoughts
-This guide should cover the high frequency things a mod would want to do with EMI, and should be a good starting point. Of course, EMI provides much more than just what's on this page. Good classes to look at are `EmiRegistry` for the things you can register and modify on reload, `EmiApi` for utilities you can access during runtime, and `WidgetHolder` for the kinds of widgets EMI can automatically generate for you. As always, more detailed support can be found in my (Discord Server)[https://discord.gg/T2PuD9RTWV].
+This guide should cover the high frequency things a mod would want to do with EMI, and should be a good starting point. Of course, EMI provides much more than just what's on this page. Good classes to look at are `EmiRegistry` for the things you can register and modify on reload, `EmiApi` for utilities you can access during runtime, and `WidgetHolder` for the kinds of widgets EMI can automatically generate for you. As always, more detailed support can be found in my [Discord Server](https://discord.gg/T2PuD9RTWV).
