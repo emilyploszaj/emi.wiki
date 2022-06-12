@@ -48,7 +48,7 @@ Doing this is well documented on the [Recipe Defaults](https://github.com/emilyp
 ## Basic API Concepts
 EMI's API is completely client side. All of your code can reference client concepts like rendering, it will only ever be loaded on the client.
 
-EMI is an abstraction layer over vanilla's systems. As such, it has its own concepts for existing vanilla classes. EMI's recipes extend `EmiRecipe` and not vanilla's `Recipe`, for example.
+EMI is an abstraction layer separate from vanilla's recipe system. As such, it has its own concepts for existing vanilla classes. EMI's recipes extend `EmiRecipe` and not vanilla's `Recipe`, for example. Creating EMI integration involves providing EMI what it understands using vanilla concepts, such as making `EmiRecipe`s that represent your `Recipe`s. Like other recipe viewer mods, EMI needs to know more about recipes than what vanilla provides, such as how to render them, and what inputs/outputs they provide.
 
 Stacks are a notable case. Vanilla has `ItemStack`s, but no representation of other resources, like fluids. EMI abstracts these into an `EmiStack`, which is a representation of a discrete part of a resource, including amount and nbt. To create an `EmiStack` from vanilla concepts, you can call `EmiStack.of` this will convert `Block`s, `Item`s, `ItemStack`s, `FluidVariant`s, and `ItemVariant`s to EMI's representation.
 
@@ -57,7 +57,7 @@ The second concept EMI has relating to stacks is ingredients. An `EmiIngredient`
 ## Adding/Removing from the Index
 EMI's index is the list of all blocks, items, fluids, and sometimes other abstract resources, that are present in Minecraft. The index is searchable, and typically present at most points in time on the right half of the screen. EMI determines what items to put into the index by how the items respond to creative tabs, by default. This means the ideal way to add variants to the index is to simply configure how your item is added to the creative menu.
 
-However, of course, this is not always adequate. EMI will add items that don't add themselves to the creative inventory for completeness sake, and you may want to remove this, or adding your variants to the creative inventory may be impractical or simple not desired. The `EmiRegistry` passed to your `EmiPlugin` has `addEmiStack` for adding single stacks, `addEmiStackAfter` for adding stacks at some point and `removeEmiStcks` for removing certain stacks or stacks that match a predicate. The javadocs should describe how to use each of these methods. Alternatively, there is an example below.
+However, of course, this is not always adequate. EMI will add items that don't add themselves to the creative inventory for completeness sake, and you may want to remove this, or adding your variants to the creative inventory may be impractical or simply not desired. The `EmiRegistry` passed to your `EmiPlugin` has `addEmiStack` for adding single stacks, `addEmiStackAfter` for adding stacks at some point and `removeEmiStcks` for removing certain stacks or stacks that match a predicate. The javadocs should describe how to use each of these methods. Alternatively, there is an example below.
 
 Do note that calls to `removeEmiStacks` are deferred, and are called after all stacks are added to EMI's index.
 
@@ -88,7 +88,7 @@ Adding recipes is likely the majority of the work a developer will do with EMI.
 
 The first step to adding a new recipe is adding a new `EmiRecipeCategory`. Recipe categories are the way EMI organizes recipes in the recipe screen, and how processing steps are abbreviated in the crafting tree.
 
-Creating an EmiRecipeCategory is pretty simple, in your `EmiPlugin` implementation you simply need to call `addCategory` on register, and `addWorkstation` for all of the workstations your mod adds. When constructing an EmiRecipeCategory, it needs two `EmiRenderable`s for the rendering first in the tab of the recipe screen, and second in the recipe tree. `EmiIngredient`, `EmiStack`, and `EmiTexture` all implement `EmiRenderable`, as shown in the example, you do not need to use your own draw calls. Icons in the recipe tree are typically composed of only pure white and transparency, you can use your own discretion to decide if this is possible for your category.
+Creating an EmiRecipeCategory is pretty simple. In your `EmiPlugin` implementation you simply need to call `addCategory` on register, and `addWorkstation` for all of the workstations your mod adds. Workstations are typically the blocks that a recipe takes place in, like a crafting table for crafting recipes, or a furnace for furnace recipes. When constructing an EmiRecipeCategory, it needs two `EmiRenderable`s for the rendering first in the tab of the recipe screen, and second in the recipe tree. `EmiIngredient`, `EmiStack`, and `EmiTexture` all implement `EmiRenderable`, as shown in the example, you do not need to use your own draw calls. Icons in the recipe tree are typically composed of only pure white and transparency, you can use your own discretion to decide if this is possible for your category.
 ```java
 public class MyModEmiPlugin implements EmiPlugin {
     public static final Identifier MY_SPRITE_SHEET = new Identifier("mymod", "textures/gui/emi_simplified_textures.png");
