@@ -8,7 +8,7 @@
 * [Recipe Defaults](https://github.com/emilyploszaj/emi/wiki/Recipe-Defaults)
 * [Search Aliases](https://github.com/emilyploszaj/emi/wiki/Search-Aliases)
 
-#### Modpack/Resource pack Devs
+#### Modpack/Resource Pack Devs
 
 [Customization Guide](https://github.com/emilyploszaj/emi/wiki/Customization-Guide)
 
