@@ -1,4 +1,4 @@
-### Recipe Category Properties
+# Recipe Category Properties
 EMI recipe categories are the tabs at the top of the recipe screen. They are used for organizing recipes, and some of their attributes can be modified using resource packs. Any json file in `assets/emi/category/properties/` will be parsed as a category properties file. These are a collection of recipe key IDs to object values. The object can have the following values in the table below.
 
 | Key | Value |
