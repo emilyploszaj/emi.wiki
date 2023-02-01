@@ -95,7 +95,7 @@ public class MyModEmiPlugin implements EmiPlugin {
     public static final Identifier MY_SPRITE_SHEET = new Identifier("mymod", "textures/gui/emi_simplified_textures.png");
     public static final EmiStack MY_WORKSTATION = EmiStack.of(MyModItems.MY_WORKSTATION);
     public static final EmiRecipeCategory MY_CATEGORY
-        = new EmiRecipeCategory(MY_WORKSTATION, new EmiTexture(MY_SPRITE_SHEET, 0, 0, 16, 16));
+        = new EmiRecipeCategory(new Identifier("mymod", "my_workstation"), MY_WORKSTATION, new EmiTexture(MY_SPRITE_SHEET, 0, 0, 16, 16));
 
     @Override
     public void register(EmiRegistry registry) {
