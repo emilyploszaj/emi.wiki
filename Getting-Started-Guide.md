@@ -110,7 +110,7 @@ public class MyModEmiPlugin implements EmiPlugin {
 
 Once you have an `EmiRecipeCategory`, you can implement `EmiRecipe`. For this example, we will be using a recipe type that has a single input and a single output. Do note that inputs are a list of `EmiIngredient`s while outputs must be a list of `EmiStack`s. Inputs and outputs should represent a single transaction with your recipe accurately, including amounts and remainders. As mentioned in the example, it is very important to call `recipeContext` on the "output" slot of your recipes to make sure recipes can be favorited with stacks, and recipes can be used as temporary resolutions in the recipe tree.
 
-If your recipe is not consistent in its output (such as being based on random chance, or representing an abstract process like armor dying), you should override `EmiRecipe.supportsRecipeTree` to return `false`. This will tell EMI to not use your recipe in the recipe tree.
+If your recipe is not consistent in its output (being a pattern of recipes instead of a single recipe, such as armor dying), you should override `EmiRecipe.supportsRecipeTree` to return `false`. This will tell EMI to not use your recipe in the recipe tree.
 
 If your recipe has some requirements that are not part of the workstation, but shouldn't be considered part of the cost breakdown (for example, the mana pool catalysts in Botania) you can implement `EmiRecipe.getCatalysts()`. This will make looking up those items find your recipe.
 
