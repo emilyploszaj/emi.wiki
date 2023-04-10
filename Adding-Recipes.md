@@ -39,6 +39,7 @@ World interaction recipes show a way of interacting with the world to get some o
 The following would show a hypothetical recipe where placing a torch on a redstone block turns it into a redstone torch.
 ```json
 {
+  "type": "emi:world_interaction",
   "left": "item:minecraft:torch",
   "right": "item:minecraft:redstone_block",
   "output": "item:minecraft:redstone_torch"
