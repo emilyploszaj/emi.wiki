@@ -11,14 +11,31 @@ repositories {
 		url = "https://maven.terraformersmc.com/"
 	}
 }
-
+```
+How EMI gets added to your dependencies varies based on setup.
+The Gradle property `emi_version` should be something like `1.0.0+1.19.4` with EMI's version and Minecraft's version.
+Here are common dependency setups
+```
 dependencies {
-	modCompileOnly "dev.emi:emi:${emi_version}:api"
-	modLocalRuntime "dev.emi:emi:${emi_version}"
+	// Fabric
+	modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
+	modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
+
+	// Forge
+	compileOnly fg.deobf("dev.emi:emi-forge:${emi_version}:api")
+	runtimeOnly fg.deobf("dev.emi:emi-forge:${emi_version}") 
+
+	// Architectury
+	modCompileOnly "dev.emi:emi-xplat-intermediary:${emi_version}:api"
+
+	// MultiLoader Template/VanillaGradle
+	compileOnly "dev.emi:emi-xplat-mojmap:${emi_version}:api"
 }
 ```
 
-Next, EMI has a plugin system for calling mods when they need to provide EMI with metadata. Not all integration is going to need code, but most of it will, and in that case you'll want to edit your `fabric.mod.json` or `quilt.mod.json` to include the following entrypoint. The entrypoint should point to a class of yours that implements `EmiPlugin`.
+### EMI Entrypoint
+Next, EMI has a plugin system for calling mods when they need to provide EMI with metadata. Not all integration is going to need code, but most of it will.
+If you are on Fabric or Quilt, you'll need to edit your `fabric.mod.json` or `quilt.mod.json` to include the following entrypoint. The entrypoint should point to a class of yours that implements `EmiPlugin`.
 
 ```json
 {
@@ -30,19 +47,25 @@ Next, EMI has a plugin system for calling mods when they need to provide EMI wit
 }
 ```
 
+If you are on Forge, your implementation of `EmiPlugin` must be annotated with `@EmiEntrypoint`.
+
+If you are an xplat mod, you must do both.
+
 From here, you will have EMI in your game when you launch, and can start adding code or data.
 
 It is also recommended that you read Basic API Concepts before writing any code, as it should provide a short rundown of what the types mentioned in following sections represent, and how to interact with them.
 
 ## Translating Tags
-EMI expects mods to provide translations for all of the tags they create and use. Users in a development environment will be given a warning if they use tags that are untranslated.
+EMI expects mods to provide translations for all of the tags they create and use. Users in a development environment will be given a warning if they have tags that are untranslated.
 
 This is very important for displaying understandable information to users, and having your mod be more accessible to people of other languages.
 
 Doing this is well documented on the [Tag Translation](https://github.com/emilyploszaj/emi/wiki/Tag-Translation) page, and is a short read.
 
+It is also recommended that mods use tags for ingredients instead of lists of items whenever possible, as this will allow those ingredients to be translated and given quick to understand names.
+
 ## Recipe Defaults
-EMI's recipe tree requires on mods providing some metadata about which recipes should be automatically expanded in the recipe tree. Not doing so will make users who use the recipe tree with your mod be forced to manually expand trees and set their own defaults, which can waste their time and energy.
+EMI's recipe tree functions best when mods provide some metadata about which recipes should be automatically expanded in the recipe tree. Not doing so will make users who use the recipe tree with your mod be forced to manually expand trees and set their own defaults, which can waste their time and energy.
 
 Doing this is well documented on the [Recipe Defaults](https://github.com/emilyploszaj/emi/wiki/Recipe-Defaults) page, and is a short read.
 
@@ -51,14 +74,16 @@ EMI's API is completely client side. All of your code can reference client conce
 
 EMI is an abstraction layer separate from vanilla's recipe system. As such, it has its own concepts for existing vanilla classes. EMI's recipes extend `EmiRecipe` and not vanilla's `Recipe`, for example. Creating EMI integration involves providing EMI what it understands using vanilla concepts, such as making `EmiRecipe`s that represent your `Recipe`s. Like other recipe viewer mods, EMI needs to know more about recipes than what vanilla provides, such as how to render them, and what inputs/outputs they provide.
 
-Stacks are a notable case. Vanilla has `ItemStack`s, but no representation of other resources, like fluids. EMI abstracts these into an `EmiStack`, which is a representation of a discrete part of a resource, including amount and nbt. To create an `EmiStack` from vanilla concepts, you can call `EmiStack.of` this will convert `Block`s, `Item`s, `ItemStack`s, `FluidVariant`s, and `ItemVariant`s to EMI's representation.
+Stacks are a notable case. Vanilla has `ItemStack`s, but no representation of other resources, like fluids. Forge has `FluidStack`s. EMI abstracts these into an `EmiStack`, which is a representation of a discrete part of a resource, including amount and nbt. To create an `EmiStack` from vanilla concepts, you can call `EmiStack.of` this will convert `Block`s, `Item`s, and `ItemStack`s to EMI's representation.
+On Fabric, you can use FabricEmiStack.of for `FluidVariant`s, and `ItemVariant`s.
+On Forge, you can use ForgeEmiStack.of for `FluidStack`s
 
 The second concept EMI has relating to stacks is ingredients. An `EmiIngredient` represents a collection of `EmiStack`s, but also offers its own name, rendering, and amount. Notably, `EmiStack`s *are* `EmiIngredient`s, and they can be passed wherever an `EmiIngredient` is used by the API. To create an `EmiIngredient`, similar to `EmiStack`, you can call `EmiIngredient.of` on a vanilla ingredient (which will attempt to match it to a tag), or a list of resources. If you provide this method with a singleton, it will automatically forward the call to `EmiStack.of`, manual checking for this is not necessary.
 
 ## Adding/Removing from the Index
-EMI's index is the list of all blocks, items, fluids, and sometimes other abstract resources, that are present in Minecraft. The index is searchable, and typically present at most points in time on the right half of the screen. EMI determines what items to put into the index by how the items respond to creative tabs, by default. This means the ideal way to add variants to the index is to simply configure how your item is added to the creative menu.
+EMI's index is the list of all blocks, items, fluids, and other abstract resources, that are present in Minecraft. The index is searchable, and typically present at most points in time on the right half of the screen. EMI determines what items to put into the index by how the items respond to creative tabs, by default. This means the ideal way to add variants to the index is to simply configure how your item is added to the creative menu.
 
-However, of course, this is not always adequate. EMI will add items that don't add themselves to the creative inventory for completeness sake, and you may want to remove this, or adding your variants to the creative inventory may be impractical or simply not desired. The `EmiRegistry` passed to your `EmiPlugin` has `addEmiStack` for adding single stacks, `addEmiStackAfter` for adding stacks at some point and `removeEmiStcks` for removing certain stacks or stacks that match a predicate. The javadocs should describe how to use each of these methods. Alternatively, there is an example below.
+However, of course, this is not always adequate. EMI will add items that don't add themselves to the creative inventory for completeness sake if a mod does not provide tabs, and you may want to remove this, or adding your variants to the creative inventory may be impractical or simply not desired. The `EmiRegistry` passed to your `EmiPlugin` has `addEmiStack` for adding single stacks, `addEmiStackAfter` for adding stacks at some point and `removeEmiStacks` for removing certain stacks or stacks that match a predicate. The javadocs should describe how to use each of these methods. Alternatively, there is an example below.
 
 Do note that calls to `removeEmiStacks` are deferred, and are called after all stacks are added to EMI's index.
 
@@ -68,7 +93,7 @@ public class MyModEmiPlugin implements EmiPlugin {
     @Override
     public void register(EmiRegistry registry) {
         // Sets a comparison to match with nbt
-        EmiStack normal = EmiStack.of(MyMod.MY_ITEM).comparison(c -> c.copy().nbt(true).build());
+        EmiStack normal = EmiStack.of(MyMod.MY_ITEM).comparison(Comparison.COMPARE_NBT);
 
         // Adds an item with special nbt to the index
         registry.addEmiStackAfter(EmiStack.of(MyItem.createSpecialStack()), normal);
@@ -113,6 +138,9 @@ Once you have an `EmiRecipeCategory`, you can implement `EmiRecipe`. For this ex
 If your recipe is not consistent in its output (being a pattern of recipes instead of a single recipe, such as armor dying), you should override `EmiRecipe.supportsRecipeTree` to return `false`. This will tell EMI to not use your recipe in the recipe tree.
 
 If your recipe has some requirements that are not part of the workstation, but shouldn't be considered part of the cost breakdown (for example, the mana pool catalysts in Botania) you can implement `EmiRecipe.getCatalysts()`. This will make looking up those items find your recipe.
+
+The following is the verbose implementation of an `EmiRecipe`.
+A shorter version for simpler recipes like this is below.
 
 ```java
 public class MyRecipeEmiRecipe implements EmiRecipe {
@@ -168,6 +196,33 @@ public class MyRecipeEmiRecipe implements EmiRecipe {
         // Note that output slots need to call `recipeContext` to inform EMI about their recipe context
         // This includes being able to resolve recipe trees, favorite stacks with recipe context, and more
         widgets.addSlot(output.get(0), 58, 0).recipeContext(this);
+    }
+}
+```
+
+You can alternatively extend `BasicEmiRecipe` to have most of the methods handled for you for simpler cases, like the following
+
+```java
+public class MyRecipeEmiRecipe extends BasicEmiRecipe {
+
+    public MyRecipeEmiRecipe(MyRecipe recipe) {
+        super(MyModEmiPlugin.MY_CATEGORY, recipe.getId(), 70, 18);
+        this.inputs.add(EmiIngredient.of(recipe.getIngredients().get(0)));
+        this.outputs.add(EmiStack.of(recipe.getOutput()));
+    }
+
+    @Override
+    public int addWidgets(WidgetHolder widgets) {
+        // Add an arrow texture to indicate processing
+        widgets.addTexture(EmiTexture.EMPTY_ARROW, 26, 1);
+
+        // Adds an input slot on the left
+        widgets.addSlot(inputs.get(0), 0, 0);
+
+        // Adds an output slot on the right
+        // Note that output slots need to call `recipeContext` to inform EMI about their recipe context
+        // This includes being able to resolve recipe trees, favorite stacks with recipe context, and more
+        widgets.addSlot(outputs.get(0), 58, 0).recipeContext(this);
     }
 }
 ```
