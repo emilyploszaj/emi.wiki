@@ -15,7 +15,7 @@ repositories {
 How EMI gets added to your dependencies varies based on setup.
 The Gradle property `emi_version` should be something like `1.0.0+1.19.4` with EMI's version and Minecraft's version.
 Here are common dependency setups
-```
+```gradle
 dependencies {
 	// Fabric
 	modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
