@@ -93,7 +93,7 @@ public class MyModEmiPlugin implements EmiPlugin {
     @Override
     public void register(EmiRegistry registry) {
         // Sets a comparison to match with nbt
-        EmiStack normal = EmiStack.of(MyMod.MY_ITEM).comparison(Comparison.COMPARE_NBT);
+        EmiStack normal = EmiStack.of(MyMod.MY_ITEM).comparison(Comparison.compareNbt());
 
         // Adds an item with special nbt to the index
         registry.addEmiStackAfter(EmiStack.of(MyItem.createSpecialStack()), normal);
