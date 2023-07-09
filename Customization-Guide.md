@@ -23,6 +23,7 @@ An example of a long form stack
 ```json
 {
   "type": "item",
+  "id": "minecraft:dirt",
   "amount": 4,
   "nbt": "{Foo:2}",
   "chance": 0.5,
