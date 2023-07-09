@@ -19,3 +19,14 @@ Not every stack type will understand every field.
 
 Tags also have a unique `registry` key, determining the registry the tag belongs to, such a `item` or `fluid`.
 
+An example of a long form stack
+```json
+{
+  "type": "item",
+  "amount": 4,
+  "nbt": "{Foo:2}",
+  "chance": 0.5,
+  "remainder": "item:minecraft:stone"
+}
+```
+
