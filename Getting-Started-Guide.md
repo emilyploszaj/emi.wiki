@@ -2,13 +2,13 @@
 EMI is an item and recipe viewer mod. As a mod dev, you might want to integrate with EMI to make your mod more understandable for users. EMI integration can involve simple data formats, to in code plugin. This guide is going to go over a lot of the common tasks you'd want to do as a developer, and how to quickly achieve them.
 
 ## Workspace Setup
-Step one is getting the mod into your development environment. EMI is available on the TerraformersMC Gradle, and can be easily added to a project with the following.
+Step one is getting the mod into your development environment. EMI is available on the Sleeping Town Maven, and can be easily added to a project with the following.
 
 ```gradle
 repositories {
 	maven {
-		name = "TerraformersMC"
-		url = "https://maven.terraformersmc.com/"
+		name = "Sleeping Town"
+		url = "https://repo.sleeping.town/"
 	}
 }
 ```
